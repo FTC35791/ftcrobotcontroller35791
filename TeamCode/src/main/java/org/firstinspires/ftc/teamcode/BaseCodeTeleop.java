@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.*;
@@ -17,6 +18,7 @@ abstract public class BaseCodeTeleop extends OpMode {
     protected DcMotor leftLauncher, rightLauncher;
 
     protected DcMotor intake;
+    protected GoBildaPinpointDriver pinpoint;
 
     final protected boolean LAUNCHEREVERSED = false;
     final protected double PERFECTLAUNCHER = 0.3;
@@ -64,6 +66,8 @@ abstract public class BaseCodeTeleop extends OpMode {
         rightBack = hardwareMap.get(DcMotor.class, "rightBack");
         leftBack = hardwareMap.get(DcMotor.class, "leftBack");
 
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
+
         rightLauncher = hardwareMap.get(DcMotor.class,"rightLauncher");
         leftLauncher = hardwareMap.get(DcMotor.class,"leftLauncher");
 
@@ -78,5 +82,6 @@ abstract public class BaseCodeTeleop extends OpMode {
         leftServo= hardwareMap.get(CRServo.class,"leftServo");
         secondIntake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        pinpoint.resetPosAndIMU();
     }
 }

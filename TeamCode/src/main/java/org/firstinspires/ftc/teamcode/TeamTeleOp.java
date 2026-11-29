@@ -2,12 +2,17 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
+import java.util.Timer;
+
 @TeleOp
 public class TeamTeleOp extends BaseCodeTeleop {
 
     private double speed = 1;
     private double launcherSpeed = 0;
     private boolean firstIntakeOn, launcherOn;
+    Timer secondIntakeTime = new Timer();
 
 
     @Override
@@ -36,16 +41,21 @@ public class TeamTeleOp extends BaseCodeTeleop {
         setIntake();
         setSpeed();
 
+//        pinpoint.update();
         telemetry.addData("launcher", launcherSpeed * 100);
+//        telemetry.addData("y",pinpoint.getPosY(DistanceUnit.INCH));
+//        telemetry.addData("x",pinpoint.getPosX(DistanceUnit.INCH));
         telemetry.update();
     }
 
     public void setLauncher() {
-        if(gamepad2.aWasReleased() && !launcherOn) {
-            launcherOn = true;
-            launcherSpeed = PERFECTLAUNCHER;
-        }  else if(gamepad2.aWasReleased() && launcherOn) {
-            launcherOn = false;
+        if(gamepad2.aWasReleased()) {
+            if(launcherOn) {
+                launcherOn = false;
+            } else {
+                launcherOn = true;
+                launcherSpeed = PERFECTLAUNCHER;
+            }
         }
 
         if(launcherOn) {
@@ -73,12 +83,21 @@ public class TeamTeleOp extends BaseCodeTeleop {
 
     }
     public void setIntake() {
-        if (gamepad2.bWasReleased() && !firstIntakeOn) {
-            intake.setPower(-1);
-            firstIntakeOn = true;
-        } else if (gamepad2.bWasReleased() && firstIntakeOn) {
-            intake.setPower(0);
-            firstIntakeOn = false;
+        if (gamepad2.bWasReleased()) {
+            if(firstIntakeOn) {
+                firstIntakeOn = false;
+                intake.setPower(-0);
+            } else {
+                firstIntakeOn = true;
+                intake.setPower(-0.9);
+            }
+        }
+        if(firstIntakeOn) {
+            if(gamepad2.y) {
+                intake.setPower(0.75); //reverse
+            } else {
+                intake.setPower(-0.75);
+            }
         }
 
         if(gamepad2.x) {
@@ -86,6 +105,11 @@ public class TeamTeleOp extends BaseCodeTeleop {
         } else {
             secondIntake.setPower(0);
         }
+
+//        if(gamepad2.y) {
+//            secondIntake.setPower(0.5);
+//            secondIntakeTime.
+//        }
     }
     public void setServo() {
 
