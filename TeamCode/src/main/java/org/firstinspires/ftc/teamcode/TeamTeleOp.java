@@ -27,6 +27,9 @@ public class TeamTeleOp extends BaseCodeTeleop {
         autoAlign = false;
         goalX = AUDIENCE_RED_X;
         goalY = AUDIENCE_RED_Y;
+        pinpoint.setPosY(-3,DistanceUnit.INCH);
+        pinpoint.setPosX(0,DistanceUnit.INCH);
+
     }
     /*
     0- left front
@@ -47,9 +50,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
         telemetry.addData("launcher", launcherSpeed * 100);
         telemetry.addData("y",pinpoint.getPosY(DistanceUnit.INCH));
         telemetry.addData("x",pinpoint.getPosX(DistanceUnit.INCH));
-        telemetry.addData("arctan",Math.atan2(-1*pinpoint.getPosX(DistanceUnit.INCH),pinpoint.getPosY(DistanceUnit.INCH)));
-        telemetry.addData("heading",pinpoint.getHeading(AngleUnit.RADIANS));
-        telemetry.addData("difference in headiing",(pinpoint.getHeading(AngleUnit.RADIANS)+PI/2)-Math.atan2(-1*pinpoint.getPosX(DistanceUnit.INCH),pinpoint.getPosY(DistanceUnit.INCH)));
+        telemetry.addData("goal",(goalX == AUDIENCE_RED_X) ? "Audience" : "Back" );
         telemetry.update();
     }
 
@@ -149,16 +150,16 @@ public class TeamTeleOp extends BaseCodeTeleop {
             }
         }
 
-
-
+        if(gamepad1.yWasReleased()) {
+            pinpoint.setPosY(-3,DistanceUnit.INCH);
+            pinpoint.setPosX(0,DistanceUnit.INCH);
+        }
 
 
         if(gamepad1.aWasReleased() && (Math.abs(differenceInHeading) > 0.02)) {
             autoAlign = !autoAlign;
         }
-        if(gamepad1.yWasReleased()) {
-            pinpoint.resetPosAndIMU();
-        }
+
 
         if(!autoAlign) {
             leftFront.setPower(speed * super.getSpeeds(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x)[0]);
