@@ -14,7 +14,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
 
     private double speed = 1;
     private double launcherSpeed = 0;
-    private double differenceInHeading;
+    private double differenceInHeading,goalX,goalY;
     private boolean firstIntakeOn, launcherOn, autoAlign;
     Timer secondIntakeTime = new Timer();
 
@@ -25,6 +25,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
         launcherOn = false;
         firstIntakeOn = false;
         autoAlign = false;
+        goalX = AUDIENCE_RED_X;
+        goalY = AUDIENCE_RED_Y;
     }
     /*
     0- left front
@@ -127,12 +129,34 @@ public class TeamTeleOp extends BaseCodeTeleop {
     }
     public void setWheels() {
         pinpoint.update();
-        differenceInHeading = (pinpoint.getHeading(AngleUnit.RADIANS)+PI/2)-Math.atan2(-1*pinpoint.getPosX(DistanceUnit.INCH),pinpoint.getPosY(DistanceUnit.INCH));
+        differenceInHeading = (pinpoint.getHeading(AngleUnit.RADIANS)+PI/2)
+                -Math.atan2(goalY-(pinpoint.getPosX(DistanceUnit.INCH)),
+                (goalX + pinpoint.getPosY(DistanceUnit.INCH)));
+
+        //left is y
+        // forward is x
+
+        if(gamepad1.leftBumperWasReleased()) {
+            if(goalY == AUDIENCE_RED_Y && goalX == AUDIENCE_RED_X) {
+                    goalY = BACK_RED_Y;
+                    goalX = BACK_RED_X;
+            } else if(goalY == BACK_RED_Y && goalX == BACK_RED_X) {
+                    goalY = AUDIENCE_RED_Y;
+                    goalX = AUDIENCE_RED_X;
+            } else {
+                    goalY = AUDIENCE_RED_Y;
+                    goalX = AUDIENCE_RED_X;
+            }
+        }
+
+
+
+
 
         if(gamepad1.aWasReleased() && (Math.abs(differenceInHeading) > 0.02)) {
             autoAlign = !autoAlign;
         }
-        if(gamepad1.y) {
+        if(gamepad1.yWasReleased()) {
             pinpoint.resetPosAndIMU();
         }
 

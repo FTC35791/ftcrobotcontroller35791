@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.*;
 
 
@@ -25,6 +24,13 @@ abstract public class BaseCodeTeleop extends OpMode {
     final protected double FARLAUNCHER = 0.35;
     final protected double CLOSELAUNCHER = 0.28;
 
+    final protected double AUDIENCE_RED_X = 60;
+    final protected double AUDIENCE_RED_Y = 50;
+    final protected double BACK_RED_X = 60;
+    final protected double BACK_RED_Y = 93;
+
+    //near the stairs is audience
+    // 0,0 is red audience corner - forward (+y) is toward back
     // constants to be adjusted
 
 
