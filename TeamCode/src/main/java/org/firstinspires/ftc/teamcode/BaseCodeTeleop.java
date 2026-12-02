@@ -21,8 +21,8 @@ abstract public class BaseCodeTeleop extends OpMode {
 
     final protected boolean LAUNCHEREVERSED = false;
     final protected double PERFECTLAUNCHER = 0.3;
-    final protected double FARLAUNCHER = 0.35;
-    final protected double CLOSELAUNCHER = 0.28;
+    final protected double FARLAUNCHER = 0.31;
+    final protected double CLOSELAUNCHER = 0.29;
 
     final protected double AUDIENCE_RED_X = 60;
     final protected double AUDIENCE_RED_Y = 50;

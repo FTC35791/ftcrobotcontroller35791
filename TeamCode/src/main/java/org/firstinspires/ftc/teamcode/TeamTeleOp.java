@@ -50,7 +50,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
         telemetry.addData("launcher", launcherSpeed * 100);
         telemetry.addData("y",pinpoint.getPosY(DistanceUnit.INCH));
         telemetry.addData("x",pinpoint.getPosX(DistanceUnit.INCH));
-        telemetry.addData("goal",(goalX == AUDIENCE_RED_X) ? "Audience" : "Back" );
+        telemetry.addData("goal",(goalY == AUDIENCE_RED_Y) ? "Audience" : "Back" );
         telemetry.update();
     }
 
