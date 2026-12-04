@@ -43,6 +43,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
      */
     @Override
     public void loop() {
+        pinpoint.update();
 
         x = -1*pinpoint.getPosY(DistanceUnit.INCH);
         y = pinpoint.getPosX(DistanceUnit.INCH);
