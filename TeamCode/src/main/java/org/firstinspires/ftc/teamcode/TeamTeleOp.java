@@ -45,8 +45,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
     public void loop() {
         pinpoint.update();
 
-        x = -1*pinpoint.getPosY(DistanceUnit.INCH);
-        y = pinpoint.getPosX(DistanceUnit.INCH);
+        x = -1*pinpoint.getPosY(DistanceUnit.INCH); //cartesian
+        y = pinpoint.getPosX(DistanceUnit.INCH); //Cartesian
 
         setSpeed();
         setWheels();
@@ -57,7 +57,9 @@ public class TeamTeleOp extends BaseCodeTeleop {
         telemetry.addData("launcher", launcherSpeed * 100);
         telemetry.addData("y",y);
         telemetry.addData("x",x);
-        telemetry.addData("differnce in heading",differenceInHeading);
+        telemetry.addData("heading",pinpoint.getHeading(AngleUnit.RADIANS));
+        telemetry.addData("target angle (from horizontal)",Math.atan2(goalY-y, goalX - x));
+        telemetry.addData("difference in heading",differenceInHeading);
         telemetry.addData("goalX",goalX);
         telemetry.addData("goalY",goalY);
         telemetry.addData("goal",(goalY == AUDIENCE_RED_Y) ? "Audience" : "Back" );
@@ -192,9 +194,9 @@ public class TeamTeleOp extends BaseCodeTeleop {
     }
 
     public void setArm() {
-        if (gamepad2.dpadDownWasReleased()) {
+        if (gamepad1.rightBumperWasReleased()) {
             if(!armDown) {
-                arm.setPosition(90);
+                arm.setPosition(0.125);
                 armDown = true;
             } else {
                 arm.setPosition(0);
