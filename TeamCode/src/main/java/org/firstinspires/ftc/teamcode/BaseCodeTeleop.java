@@ -4,6 +4,8 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.*;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 
 abstract public class BaseCodeTeleop extends OpMode {
     protected DcMotor rightFront;
@@ -25,10 +27,10 @@ abstract public class BaseCodeTeleop extends OpMode {
     final protected double FARLAUNCHER = 0.31;
     final protected double CLOSELAUNCHER = 0.29;
 
-    final protected double AUDIENCE_RED_X = 60;
+    final protected double AUDIENCE_RED_X = 55;
     final protected double AUDIENCE_RED_Y = 50;
-    final protected double BACK_RED_X = 60;
-    final protected double BACK_RED_Y = 93;
+    final protected double BACK_RED_X = 55;
+    final protected double BACK_RED_Y = 88;
 
     //near the stairs is audience
     // 0,0 is red audience corner - forward (+y) is toward back
@@ -74,6 +76,7 @@ abstract public class BaseCodeTeleop extends OpMode {
         leftBack = hardwareMap.get(DcMotor.class, "leftBack");
 
         arm = hardwareMap.get(Servo.class,"arm");
+        arm.setDirection(Servo.Direction.REVERSE);
 
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
 
@@ -92,5 +95,8 @@ abstract public class BaseCodeTeleop extends OpMode {
         secondIntake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         pinpoint.resetPosAndIMU();
+        //Added 12/04/2026
+        pinpoint.setOffsets(-116,0, DistanceUnit.MM);
+        arm.setPosition(0.025);
     }
 }

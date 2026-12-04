@@ -26,6 +26,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
         pinpoint.resetPosAndIMU();
         pinpoint.update();
         pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,3,3,AngleUnit.RADIANS,0));
+        // added 12/04/2026
+        pinpoint.setOffsets(-116,0,DistanceUnit.MM);
         launcherOn = false;
         firstIntakeOn = false;
         autoAlign = false;
@@ -63,6 +65,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
         telemetry.addData("goalX",goalX);
         telemetry.addData("goalY",goalY);
         telemetry.addData("goal",(goalY == AUDIENCE_RED_Y) ? "Audience" : "Back" );
+        telemetry.addData("arm",armDown);
         telemetry.update();
     }
 
@@ -196,10 +199,10 @@ public class TeamTeleOp extends BaseCodeTeleop {
     public void setArm() {
         if (gamepad1.rightBumperWasReleased()) {
             if(!armDown) {
-                arm.setPosition(0.125);
+                arm.setPosition(0.29);
                 armDown = true;
             } else {
-                arm.setPosition(0);
+                arm.setPosition(0.025);
                 armDown = false;
             }
         }
