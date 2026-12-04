@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 import java.util.Timer;
 
@@ -14,21 +15,24 @@ public class TeamTeleOp extends BaseCodeTeleop {
 
     private double speed = 1;
     private double launcherSpeed = 0;
-    private double differenceInHeading,goalX,goalY;
-    private boolean firstIntakeOn, launcherOn, autoAlign;
+    private double differenceInHeading,goalX,goalY,x,y;
+    private boolean firstIntakeOn, launcherOn, autoAlign, armDown;
     Timer secondIntakeTime = new Timer();
 
 
     @Override
     public void init() {
         super.hardwareInit();
+        pinpoint.resetPosAndIMU();
+        pinpoint.update();
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,3,3,AngleUnit.RADIANS,0));
         launcherOn = false;
         firstIntakeOn = false;
         autoAlign = false;
+        armDown = false;
         goalX = AUDIENCE_RED_X;
         goalY = AUDIENCE_RED_Y;
-        pinpoint.setPosY(-3,DistanceUnit.INCH);
-        pinpoint.setPosX(0,DistanceUnit.INCH);
+
 
     }
     /*
@@ -37,19 +41,25 @@ public class TeamTeleOp extends BaseCodeTeleop {
     2-left back
     3- right back
      */
-
+    @Override
     public void loop() {
 
+        x = -1*pinpoint.getPosY(DistanceUnit.INCH);
+        y = pinpoint.getPosX(DistanceUnit.INCH);
 
         setSpeed();
         setWheels();
         setLauncher();
         setIntake();
+        setArm();
 
         pinpoint.update();
         telemetry.addData("launcher", launcherSpeed * 100);
-        telemetry.addData("y",pinpoint.getPosY(DistanceUnit.INCH));
-        telemetry.addData("x",pinpoint.getPosX(DistanceUnit.INCH));
+        telemetry.addData("y",y);
+        telemetry.addData("x",x);
+        telemetry.addData("differnce in heading",differenceInHeading);
+        telemetry.addData("goalX",goalX);
+        telemetry.addData("goalY",goalY);
         telemetry.addData("goal",(goalY == AUDIENCE_RED_Y) ? "Audience" : "Back" );
         telemetry.update();
     }
@@ -131,8 +141,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
     public void setWheels() {
         pinpoint.update();
         differenceInHeading = (pinpoint.getHeading(AngleUnit.RADIANS)+PI/2)
-                -Math.atan2(goalY-(pinpoint.getPosX(DistanceUnit.INCH)),
-                (goalX + pinpoint.getPosY(DistanceUnit.INCH)));
+                -Math.atan2(goalY-y,
+                goalX - x);
 
         //left is y
         // forward is x
@@ -150,10 +160,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
             }
         }
 
-        if(gamepad1.yWasReleased()) {
-            pinpoint.setPosY(-3,DistanceUnit.INCH);
-            pinpoint.setPosX(0,DistanceUnit.INCH);
-        }
+
 
 
         if(gamepad1.aWasReleased() && (Math.abs(differenceInHeading) > 0.02)) {
@@ -180,6 +187,18 @@ public class TeamTeleOp extends BaseCodeTeleop {
             } else {
                 autoAlign = false;
                 gamepad2.rumble(100);
+            }
+        }
+    }
+
+    public void setArm() {
+        if (gamepad2.dpadDownWasReleased()) {
+            if(!armDown) {
+                arm.setPosition(90);
+                armDown = true;
+            } else {
+                arm.setPosition(0);
+                armDown = false;
             }
         }
     }

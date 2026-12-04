@@ -14,6 +14,7 @@ abstract public class BaseCodeTeleop extends OpMode {
     protected DcMotor leftBack;
 
     protected CRServo rightServo,leftServo;
+    protected Servo arm;
     protected DcMotor leftLauncher, rightLauncher;
 
     protected DcMotor intake;
@@ -71,6 +72,8 @@ abstract public class BaseCodeTeleop extends OpMode {
         leftFront = hardwareMap.get(DcMotor.class, "leftFront");
         rightBack = hardwareMap.get(DcMotor.class, "rightBack");
         leftBack = hardwareMap.get(DcMotor.class, "leftBack");
+
+        arm = hardwareMap.get(Servo.class,"arm");
 
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
 
