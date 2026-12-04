@@ -54,7 +54,6 @@ public class TeamTeleOp extends BaseCodeTeleop {
         setIntake();
         setArm();
 
-        pinpoint.update();
         telemetry.addData("launcher", launcherSpeed * 100);
         telemetry.addData("y",y);
         telemetry.addData("x",x);
