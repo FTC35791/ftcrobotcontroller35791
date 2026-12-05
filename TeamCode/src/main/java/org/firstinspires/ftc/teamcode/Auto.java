@@ -3,10 +3,6 @@ package org.firstinspires.ftc.teamcode;
 import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
-import com.pedropathing.follower.Follower;
-
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -17,26 +13,37 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
+@Autonomous(name = "Down Basket", group = "Autonomous")
 public class Auto extends LinearOpMode {
 
     private Follower follower;
+    protected DcMotor leftLauncher, rightLauncher;
+    protected DcMotor secondIntake;
+    protected DcMotor intake;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(82.2975, 9.8095, 90);
-    private final Pose tolaunch = poseFactory.of(107.6272, 22.7807, 135);
-    private final Pose tolaunchControl1 = poseFactory.of(98.8124, 6.0315, 0);
-    private final Pose point2 = poseFactory.of(125.7959, 20.6838, -6.5835);
+    private final Pose start = poseFactory.of(79.6437, 7.7587, 90);
+    private final Pose path1 = poseFactory.of(84.4689, 35, 90);
+    private final Pose point2Start = poseFactory.of(84.4689, 35, 90);
+    private final Pose point2 = poseFactory.of(148.24, 32, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, tolaunch()),
+                shoot(),
+                follow(follower, path1()),
                 follow(follower, path2())
         );
     }
@@ -47,6 +54,7 @@ public class Auto extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+        hardwareInit();
 
         waitForStart();
         schedule(autoRoutine());
@@ -64,15 +72,76 @@ public class Auto extends LinearOpMode {
                 telemetry.addData("Path number", follower.pathIndex());
             }
 
+
             telemetry.update();
         }
     }
 
-    public Path tolaunch() {
-        return Paths.curve(start, tolaunchControl1, tolaunch).linear(start, tolaunch);
+    public Path path1() {
+        return Paths.line(start, path1).constant(path1);
     }
 
     public Path path2() {
-        return Paths.line(tolaunch, point2).tangent();
+        return Paths.line(point2Start, point2).linear(point2Start, point2);
+    }
+    public Command shoot() {
+        return sequential(
+                // Turn launcher on
+                waitMs(10000),
+
+                instant(() -> {
+                    leftLauncher.setPower(0.3);
+                    rightLauncher.setPower(-0.3);
+                }),
+
+                // Wait 10 seconds
+                waitMs(1000),
+
+                // Turn launcher off
+                instant(() -> {
+                    secondIntake.setPower(1);
+                    intake.setPower(-0.5);
+                }),
+                waitMs(230),
+                instant(() -> {
+                    secondIntake.setPower(0);
+                    intake.setPower(0);
+                }),
+                waitMs(400),
+                instant(() -> {
+                    secondIntake.setPower(1);
+                    intake.setPower(-0.5);
+                }),
+                waitMs(250),
+                instant(() -> {
+                    secondIntake.setPower(0);
+                    intake.setPower(0);
+                }),
+                waitMs(400),
+                instant(() -> {
+                    secondIntake.setPower(1);
+                    intake.setPower(-0.5);
+                }),
+                waitMs(1200),
+                instant(() -> {
+                    secondIntake.setPower(0);
+                    intake.setPower(0);
+                    leftLauncher.setPower(0.31);
+                    rightLauncher.setPower(-0.31);
+                }),
+                waitMs(500),
+                instant(() -> {
+                    rightLauncher.setPower(0);
+                    leftLauncher.setPower(0);
+                })
+
+        );
+    }
+    public void hardwareInit() {
+
+        rightLauncher = hardwareMap.get(DcMotor.class,"rightLauncher");
+        leftLauncher = hardwareMap.get(DcMotor.class,"leftLauncher");
+        secondIntake = hardwareMap.get(DcMotor.class, "secondIntake");
+        intake = hardwareMap.get(DcMotor.class,"intake");
     }
 }

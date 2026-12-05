@@ -145,9 +145,10 @@ public class TeamTeleOp extends BaseCodeTeleop {
     }
     public void setWheels() {
         pinpoint.update();
-        differenceInHeading = (pinpoint.getHeading(AngleUnit.RADIANS)+PI/2)
+        differenceInHeading = wrapAngle(pinpoint.getHeading(AngleUnit.RADIANS)+PI/2)
                 -Math.atan2(goalY-y,
                 goalX - x);
+
 
         //left is y
         // forward is x
@@ -206,5 +207,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
                 armDown = false;
             }
         }
+    }
+    public double wrapAngle(double angle) {
+        return Math.atan2(Math.sin(angle), Math.cos(angle));
     }
 }

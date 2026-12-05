@@ -96,7 +96,7 @@ abstract public class BaseCodeTeleop extends OpMode {
 
         pinpoint.resetPosAndIMU();
         //Added 12/04/2026
-        pinpoint.setOffsets(-116,0, DistanceUnit.MM);
+        pinpoint.setOffsets(-4.866596432182733,-2.145570169283649, DistanceUnit.INCH);
         arm.setPosition(0.025);
     }
 }
