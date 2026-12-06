@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
 import static java.lang.Math.PI;
+import com.pedropathing.math.Pose;
+import static java.lang.Math.toRadians;
+import static java.lang.Thread.sleep;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -17,24 +20,28 @@ public class TeamTeleOp extends BaseCodeTeleop {
     private double launcherSpeed = 0;
     private double differenceInHeading,goalX,goalY,x,y;
     private boolean firstIntakeOn, launcherOn, autoAlign, armDown;
-    Timer secondIntakeTime = new Timer();
+    private basket goal;
+
 
 
     @Override
     public void init() {
         super.hardwareInit();
-        pinpoint.resetPosAndIMU();
-        pinpoint.update();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,3,3,AngleUnit.RADIANS,0));
-        // added 12/04/2026
-        pinpoint.setOffsets(-116,0,DistanceUnit.MM);
+
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,
+                super.endPoint.x(),
+                super.endPoint.y(),
+                AngleUnit.RADIANS,
+                toRadians(endPoint.heading())));
+
         launcherOn = false;
         firstIntakeOn = false;
         autoAlign = false;
         armDown = false;
-        goalX = AUDIENCE_RED_X;
-        goalY = AUDIENCE_RED_Y;
+        goalX = CLOSEBASKET.getX(DistanceUnit.INCH);
+        goalY = CLOSEBASKET.getY(DistanceUnit.INCH);
 
+        goal = basket.CLOSE;
 
     }
     /*
@@ -47,8 +54,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
     public void loop() {
         pinpoint.update();
 
-        x = -1*pinpoint.getPosY(DistanceUnit.INCH); //cartesian
-        y = pinpoint.getPosX(DistanceUnit.INCH); //Cartesian
+        x = pinpoint.getPosX(DistanceUnit.INCH); //cartesian ig?
+        y = pinpoint.getPosY(DistanceUnit.INCH); //Cartesian
 
         setSpeed();
         setWheels();
@@ -57,14 +64,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
         setArm();
 
         telemetry.addData("launcher", launcherSpeed * 100);
-        telemetry.addData("y",y);
-        telemetry.addData("x",x);
-        telemetry.addData("heading",pinpoint.getHeading(AngleUnit.RADIANS));
-        telemetry.addData("target angle (from horizontal)",Math.atan2(goalY-y, goalX - x));
         telemetry.addData("difference in heading",differenceInHeading);
-        telemetry.addData("goalX",goalX);
-        telemetry.addData("goalY",goalY);
-        telemetry.addData("goal",(goalY == AUDIENCE_RED_Y) ? "Audience" : "Back" );
+        telemetry.addData("goal",(goal == basket.CLOSE) ? "Close" : "Back" );
         telemetry.addData("arm",armDown);
         telemetry.update();
     }
@@ -145,7 +146,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
     }
     public void setWheels() {
         pinpoint.update();
-        differenceInHeading = wrapAngle(pinpoint.getHeading(AngleUnit.RADIANS)+PI/2)
+        differenceInHeading = wrapAngle(pinpoint.getHeading(AngleUnit.RADIANS))
                 -Math.atan2(goalY-y,
                 goalX - x);
 
@@ -154,15 +155,13 @@ public class TeamTeleOp extends BaseCodeTeleop {
         // forward is x
 
         if(gamepad1.leftBumperWasReleased()) {
-            if(goalY == AUDIENCE_RED_Y && goalX == AUDIENCE_RED_X) {
-                    goalY = BACK_RED_Y;
-                    goalX = BACK_RED_X;
-            } else if(goalY == BACK_RED_Y && goalX == BACK_RED_X) {
-                    goalY = AUDIENCE_RED_Y;
-                    goalX = AUDIENCE_RED_X;
-            } else {
-                    goalY = AUDIENCE_RED_Y;
-                    goalX = AUDIENCE_RED_X;
+            if(goal == basket.CLOSE) {
+                    goalY = FARBASKET.getY(DistanceUnit.INCH);
+                    goalX = FARBASKET.getX(DistanceUnit.INCH);
+                    goal = basket.FAR;
+            } else if(goal == basket.FAR) {
+                    goalY = CLOSEBASKET.getY(DistanceUnit.INCH);
+                    goalX = CLOSEBASKET.getX(DistanceUnit.INCH);
             }
         }
 
@@ -200,10 +199,10 @@ public class TeamTeleOp extends BaseCodeTeleop {
     public void setArm() {
         if (gamepad1.rightBumperWasReleased()) {
             if(!armDown) {
-                arm.setPosition(0.29);
+                arm.setPosition(0.25);
                 armDown = true;
             } else {
-                arm.setPosition(0.025);
+                arm.setPosition(0);
                 armDown = false;
             }
         }

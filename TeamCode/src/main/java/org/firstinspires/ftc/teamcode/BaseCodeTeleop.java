@@ -1,13 +1,20 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.*;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 
 abstract public class BaseCodeTeleop extends OpMode {
+    protected enum basket {
+        CLOSE,
+        FAR
+    }
     protected DcMotor rightFront;
     protected DcMotor leftFront;
     protected DcMotor rightBack;
@@ -27,10 +34,14 @@ abstract public class BaseCodeTeleop extends OpMode {
     final protected double FARLAUNCHER = 0.31;
     final protected double CLOSELAUNCHER = 0.29;
 
-    final protected double AUDIENCE_RED_X = 55;
-    final protected double AUDIENCE_RED_Y = 50;
-    final protected double BACK_RED_X = 55;
-    final protected double BACK_RED_Y = 88;
+//    final protected double AUDIENCE_RED_X = 55;
+//    final protected double AUDIENCE_RED_Y = 50;
+//    final protected double BACK_RED_X = 55;
+//    final protected double BACK_RED_Y = 88;
+    final protected Pose2D CLOSEBASKET = new Pose2D(DistanceUnit.INCH,87,50, AngleUnit.RADIANS,0);
+    final protected Pose2D FARBASKET = new Pose2D(DistanceUnit.INCH,87,90,AngleUnit.RADIANS,0);
+
+    protected static Pose endPoint = new Pose(0,0,0);
 
     //near the stairs is audience
     // 0,0 is red audience corner - forward (+y) is toward back
@@ -94,9 +105,8 @@ abstract public class BaseCodeTeleop extends OpMode {
         leftServo= hardwareMap.get(CRServo.class,"leftServo");
         secondIntake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        pinpoint.resetPosAndIMU();
-        //Added 12/04/2026
-        pinpoint.setOffsets(-4.866596432182733,-2.145570169283649, DistanceUnit.INCH);
-        arm.setPosition(0.025);
+
+        pinpoint.setOffsets(-3.1712158082977053,-5.826240599624754, DistanceUnit.INCH);
+        arm.setPosition(0);
     }
 }

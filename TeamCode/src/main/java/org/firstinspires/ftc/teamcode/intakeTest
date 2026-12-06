@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-@TeleOp(name = "Pinpoint Encoder Direction Test", group = "Diagnostics")
+@Disabled
 public class intakeTest extends OpMode{
 
 

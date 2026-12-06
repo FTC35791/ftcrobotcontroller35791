@@ -34,17 +34,18 @@ public class Auto extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(79.6437, 7.7587, 90);
-    private final Pose path1 = poseFactory.of(84.4689, 35, 90);
-    private final Pose point2Start = poseFactory.of(84.4689, 35, 90);
-    private final Pose point2 = poseFactory.of(148.24, 32, 0);
+    private final Pose start = poseFactory.of(79.7643, 8.6032, 90);
+    private final Pose path1 = poseFactory.of(130.48, 22, 0);
+    private final Pose path1Control1 = poseFactory.of(82.6646, 46.3522, 0);
+
+
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 shoot(),
                 follow(follower, path1()),
-                follow(follower, path2())
+                setEnd()
         );
     }
 
@@ -77,12 +78,10 @@ public class Auto extends LinearOpMode {
         }
     }
 
-    public Path path1() {
-        return Paths.line(start, path1).constant(path1);
-    }
 
-    public Path path2() {
-        return Paths.line(point2Start, point2).linear(point2Start, point2);
+
+    public Path path1() {
+        return Paths.curve(start,path1Control1, path1).linear(start, path1);
     }
     public Command shoot() {
         return sequential(
@@ -134,8 +133,12 @@ public class Auto extends LinearOpMode {
                     rightLauncher.setPower(0);
                     leftLauncher.setPower(0);
                 })
-
         );
+    }
+    public Command setEnd() {
+        return instant(() -> {
+            BaseCodeTeleop.endPoint = path1;
+        });
     }
     public void hardwareInit() {
 

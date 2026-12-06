@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-@TeleOp
+@Disabled
 public class TestOpMode extends BaseCodeTeleop {
 
+    private basket goal;
     private double speed = 1;
     private double laucherSpeed = 0;
     private boolean reversedLauncher = false;
