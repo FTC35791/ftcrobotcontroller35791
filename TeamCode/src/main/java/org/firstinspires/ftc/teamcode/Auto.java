@@ -87,16 +87,11 @@ public class Auto extends LinearOpMode {
         return sequential(
                 // Turn launcher on
                 waitMs(10000),
-
-                instant(() -> {
+                instant(()-> {
                     leftLauncher.setPower(0.3);
                     rightLauncher.setPower(-0.3);
                 }),
 
-                // Wait 10 seconds
-                waitMs(1000),
-
-                // Turn launcher off
                 instant(() -> {
                     secondIntake.setPower(1);
                     intake.setPower(-0.5);
@@ -106,7 +101,7 @@ public class Auto extends LinearOpMode {
                     secondIntake.setPower(0);
                     intake.setPower(0);
                 }),
-                waitMs(400),
+                waitMs(600),
                 instant(() -> {
                     secondIntake.setPower(1);
                     intake.setPower(-0.5);
@@ -116,7 +111,7 @@ public class Auto extends LinearOpMode {
                     secondIntake.setPower(0);
                     intake.setPower(0);
                 }),
-                waitMs(400),
+                waitMs(600),
                 instant(() -> {
                     secondIntake.setPower(1);
                     intake.setPower(-0.5);
@@ -128,7 +123,7 @@ public class Auto extends LinearOpMode {
                     leftLauncher.setPower(0.31);
                     rightLauncher.setPower(-0.31);
                 }),
-                waitMs(500),
+                waitMs(600),
                 instant(() -> {
                     rightLauncher.setPower(0);
                     leftLauncher.setPower(0);

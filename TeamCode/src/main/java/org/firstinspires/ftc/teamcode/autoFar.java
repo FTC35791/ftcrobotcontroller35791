@@ -35,7 +35,7 @@ public class autoFar extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(80.2468, 131.7673, -90);
-    private final Pose path1 = poseFactory.of(134.5307, 45.876, 0);
+    private final Pose path1 = poseFactory.of(130.5307, 45.876, 0);
     private final Pose path1Control1 = poseFactory.of(115.0258, 101.3349, 0);
 
 
@@ -88,16 +88,10 @@ public class autoFar extends LinearOpMode {
     public Command shoot() {
         return sequential(
                 // Turn launcher on
-
-                instant(() -> {
+                instant(()-> {
                     leftLauncher.setPower(0.3);
                     rightLauncher.setPower(-0.3);
                 }),
-
-                // Wait 10 seconds
-                waitMs(1000),
-
-                // Turn launcher off
                 instant(() -> {
                     secondIntake.setPower(1);
                     intake.setPower(-0.5);
@@ -129,7 +123,7 @@ public class autoFar extends LinearOpMode {
                     leftLauncher.setPower(0.31);
                     rightLauncher.setPower(-0.31);
                 }),
-                waitMs(500),
+                waitMs(600),
                 instant(() -> {
                     rightLauncher.setPower(0);
                     leftLauncher.setPower(0);
