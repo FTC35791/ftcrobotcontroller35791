@@ -91,6 +91,7 @@ public class Auto extends LinearOpMode {
                     leftLauncher.setPower(0.3);
                     rightLauncher.setPower(-0.3);
                 }),
+                waitMs(1000),
 
                 instant(() -> {
                     secondIntake.setPower(1);
