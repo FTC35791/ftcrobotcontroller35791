@@ -15,7 +15,6 @@ public class lalala extends OpMode {
         //calling hardware init (see bottom of code)
         hardwareInit();
     }
-
     @Override
     public void loop() {
         // this is where you put the code to drive the robot
@@ -25,16 +24,12 @@ public class lalala extends OpMode {
         leftDrive.setPower(-(forward-turn)/2);
         rightDrive.setPower(forward + turn/2);
         //divide by two so that numbers are not greater than 1
-
-
-
     }
 
     public void hardwareInit() {
         //setting motor variables to the actual motors in the robot
         rightDrive = hardwareMap.get(DcMotor.class,"rightDrive");
         leftDrive = hardwareMap.get(DcMotor.class,"leftDrive");
-
         //setting motor zero power behavior to brake
         rightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
