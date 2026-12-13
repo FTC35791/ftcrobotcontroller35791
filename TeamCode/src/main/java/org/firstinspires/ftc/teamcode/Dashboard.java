@@ -1,11 +1,12 @@
 package org.firstinspires.ftc.teamcode;
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
+@Config
 @TeleOp
 public class Dashboard extends OpMode {
     public DcMotorEx motorLeft;
@@ -28,8 +29,8 @@ public class Dashboard extends OpMode {
 
     @Override
     public void init() {
-        motorLeft = hardwareMap.get(DcMotorEx.class, "motorLeft");
-        motorRight = hardwareMap.get(DcMotorEx.class, "motorRight");
+        motorLeft = hardwareMap.get(DcMotorEx.class, "leftLauncher");
+        motorRight = hardwareMap.get(DcMotorEx.class, "rightLauncher");
         motorLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motorRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
