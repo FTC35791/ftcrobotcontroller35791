@@ -1,11 +1,17 @@
 package org.firstinspires.ftc.teamcode;
-import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.*;
+import com.acmerobotics.dashboard.configto.Config;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+
 @Config
 @TeleOp
 public class Dashboard extends OpMode {
@@ -16,7 +22,7 @@ public class Dashboard extends OpMode {
     public static double curLeftVelocity;
     public static double curRightVelocity;
     public static double target;
-
+    TelemetryPacket packet = new TelemetryPacket();
     public static double F;
     public static double P;
 
@@ -54,6 +60,7 @@ public class Dashboard extends OpMode {
 
         errorR = curTargetVelocity - curRightVelocity;
         errorL = curTargetVelocity - curLeftVelocity;
+
 
     }
 

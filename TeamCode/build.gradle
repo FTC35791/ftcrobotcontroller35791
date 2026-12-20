@@ -26,7 +26,7 @@ android {
 
 dependencies {
     implementation project(':FtcRobotController')
-    implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
+    implementation 'com.bylazar:fullpanels:1.0.20'
 }
 
 allprojects {
@@ -35,7 +35,7 @@ allprojects {
         google()
         maven { url = 'https://maven.brott.dev/' }
         maven {
-            url = "https://repo.dairy.foundation/releases"
+            url = 'https://mymaven.bylazar.com/releases'
         }
 
     }
