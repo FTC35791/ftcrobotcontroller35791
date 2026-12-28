@@ -10,6 +10,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -136,14 +137,16 @@ public class LimelightAutoRed extends LinearOpMode {
     }
     public Command seeAprilTag() {
         return sequential(
-                instant(()-> {
-                    // only accepting red april tags
-                    limelight.pipelineSwitch(0);
-                    limelight.start();
-                    //checking for tags
-                    llResult = limelight.getLatestResult();
-                }),
-                waitUntil(()->llResult != null && llResult.isValid()),
+                race(
+                        infinite(() -> {
+                            // only accepting red april tags
+                            limelight.pipelineSwitch(0);
+                            limelight.start();
+                            //checking for tags
+                            llResult = limelight.getLatestResult();
+                        }),
+                        waitUntil(() -> llResult.isValid())
+                ),
                 instant(() ->telemetry.addData("april tag","viewed")
         ));
 
