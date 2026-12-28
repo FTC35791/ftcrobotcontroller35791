@@ -20,7 +20,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Down Basket", group = "Autonomous")
+@Autonomous(name = "Down Basket (other)", group = "Autonomous")
 public class LLTest2 extends LinearOpMode {
 
     private Follower follower;

@@ -18,7 +18,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Down Basket", group = "Autonomous")
+@Autonomous(name = "Down Basket (limelight 1)", group = "Autonomous")
 public class LimelightAutoRed extends LinearOpMode {
 
     private Follower follower;

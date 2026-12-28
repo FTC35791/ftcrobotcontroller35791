@@ -95,11 +95,13 @@ public class LimelightTest extends LinearOpMode {
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
 
+            llResult = limelight.getLatestResult();
+
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-            if (llResult != null && llResult.isValid()) {
+            if (limelight.getLatestResult().isValid()) {
                 aprilTagSeen = true;
                 telemetry.addData("April tag", "seen");
             }
@@ -189,10 +191,9 @@ public class LimelightTest extends LinearOpMode {
                             //checking for tags
                             llResult = limelight.getLatestResult();
                         }),
-                        waitUntil(() -> llResult.isValid() || myStopwatch.milliseconds() > 20000)
+                        waitUntil(() -> limelight.getLatestResult().isValid() || myStopwatch.milliseconds() > 20000)
                 ),
-                instant(() ->takingAction = true
-                ));
+                instant(() -> takingAction = true));
 
     }
 
