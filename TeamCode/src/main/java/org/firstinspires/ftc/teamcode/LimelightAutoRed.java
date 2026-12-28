@@ -1,8 +1,7 @@
 package org.firstinspires.ftc.teamcode;
-
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
-
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -14,29 +13,18 @@ import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.Servo;
-
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-
-@Autonomous(name = "Down Basket (limelight)", group = "Autonomous")
+@Autonomous(name = "Down Basket", group = "Autonomous")
 public class LimelightAutoRed extends LinearOpMode {
 
     private Follower follower;
     private Limelight3A limelight;
-    protected DcMotorEx leftLauncher, rightLauncher;
+
+    protected DcMotor leftLauncher, rightLauncher;
     protected DcMotor secondIntake;
     protected DcMotor intake;
 
@@ -97,10 +85,9 @@ public class LimelightAutoRed extends LinearOpMode {
     public Command shoot() {
         return sequential(
                 // Turn launcher on
-                waitMs(2000),
                 instant(()-> {
-                    leftLauncher.setVelocity(650);
-                    rightLauncher.setVelocity(-650);
+                    leftLauncher.setPower(0.3);
+                    rightLauncher.setPower(-0.3);
                 }),
                 waitMs(1000),
 
@@ -137,8 +124,8 @@ public class LimelightAutoRed extends LinearOpMode {
                 }),
                 waitMs(600),
                 instant(() -> {
-                    rightLauncher.setVelocity(0);
-                    leftLauncher.setVelocity(0);
+                    rightLauncher.setPower(0);
+                    leftLauncher.setPower(0);
                 })
         );
     }
@@ -149,29 +136,24 @@ public class LimelightAutoRed extends LinearOpMode {
     }
     public Command seeAprilTag() {
         return sequential(
-                race (
-                infinite(()-> {
-                    // only accepting red april tags
-                    limelight.pipelineSwitch(0);
-                    limelight.start();
-                    //checking for tags
-                    llResult = limelight.getLatestResult();
-                    telemetry.addData("searching","for april tag");
-                }),
-                waitUntil(()->llResult != null && llResult.isValid())),
-                instant(()-> {
-                    telemetry.addData("tag","found");
-                })
-        );
-
+                race(
+                        infinite(() -> {
+                            // only accepting red april tags
+                            limelight.pipelineSwitch(0);
+                            limelight.start();
+                            //checking for tags
+                            llResult = limelight.getLatestResult();
+                        }),
+                        waitUntil(() -> llResult.isValid())
+                ),
+                instant(() ->telemetry.addData("april tag","viewed")
+        ));
 
     }
     public void hardwareInit() {
-        limelight = hardwareMap.get(Limelight3A.class,"limelight");
-        rightLauncher = hardwareMap.get(DcMotorEx.class,"rightLauncher");
-        leftLauncher = hardwareMap.get(DcMotorEx.class,"leftLauncher");
-        rightLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,new PIDFCoefficients(28,0,0,14.8));
-        leftLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,new PIDFCoefficients(30,0,0,13.9));
+
+        rightLauncher = hardwareMap.get(DcMotor.class,"rightLauncher");
+        leftLauncher = hardwareMap.get(DcMotor.class,"leftLauncher");
         secondIntake = hardwareMap.get(DcMotor.class, "secondIntake");
         intake = hardwareMap.get(DcMotor.class,"intake");
     }
