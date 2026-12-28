@@ -147,8 +147,10 @@ public class LimelightAutoRed extends LinearOpMode {
     public Command seeAprilTag() {
         return sequential(
                 instant(()-> {
+                    // only accepting red april tags
                     limelight.pipelineSwitch(0);
                     limelight.start();
+                    //checking for tags
                     llResult = limelight.getLatestResult();
                 }),
                 waitUntil(()->llResult != null && llResult.isValid())
