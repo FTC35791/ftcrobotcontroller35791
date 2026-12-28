@@ -1,8 +1,7 @@
 package org.firstinspires.ftc.teamcode;
-
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
-
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -13,19 +12,9 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Servo;
-
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Down Basket", group = "Autonomous")
@@ -33,6 +22,7 @@ public class LimelightAutoRed extends LinearOpMode {
 
     private Follower follower;
     private Limelight3A limelight;
+
     protected DcMotor leftLauncher, rightLauncher;
     protected DcMotor secondIntake;
     protected DcMotor intake;
@@ -153,8 +143,9 @@ public class LimelightAutoRed extends LinearOpMode {
                     //checking for tags
                     llResult = limelight.getLatestResult();
                 }),
-                waitUntil(()->llResult != null && llResult.isValid())
-        );
+                waitUntil(()->llResult != null && llResult.isValid()),
+                instant(() ->telemetry.addData("april tag","viewed")
+        ));
 
     }
     public void hardwareInit() {
