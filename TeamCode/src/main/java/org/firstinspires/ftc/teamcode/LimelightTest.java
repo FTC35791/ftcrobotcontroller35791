@@ -85,13 +85,6 @@ public class LimelightTest extends LinearOpMode {
         waitForStart();
         //IMPORTANT!!!!!!!
         schedule(seeAprilTag());
-        if (takingAction == true && aprilTagSeen == true) {
-            autoRoutineTipped();
-        }
-        else if (takingAction == true && aprilTagSeen == false) {
-            autoRoutineStay();
-        }
-
 
 
         while (opModeIsActive()) {
@@ -114,6 +107,15 @@ public class LimelightTest extends LinearOpMode {
                 aprilTagSeen = false;
                 telemetry.addData("April tag", "not seen");
             }
+            if (takingAction == true && aprilTagSeen == true) {
+                autoRoutineTipped();
+                takingAction = false;
+            }
+            else if (takingAction == true && aprilTagSeen == false) {
+                autoRoutineStay();
+                takingAction = false;
+            }
+
 
             telemetry.update();
         }
