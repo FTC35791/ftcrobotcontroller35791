@@ -41,22 +41,35 @@ public class LimelightTest extends LinearOpMode {
     private final Pose path1 = poseFactory.of(130.48, 22, 0);
     private final Pose path1Control1 = poseFactory.of(82.6646, 46.3522, 0);
 
+    private final Pose path2 = poseFactory.of(58.71, 8.9211, 270);
+
+    public Path path2() {
+        return Paths.line(start, path2).linear(start, path2);
+    }
+
+    private final Pose path3 = poseFactory.of(9.2931, 116.1024, 18.8134);
+    private final Pose path3Control1 = poseFactory.of(78.4661, 139.6689, 0);
+
+    public Path path3() {
+        return Paths.curve(path2, path3Control1, path3).reverseTangent();
+    }
+
 
 
     // Autonomous routine
     public Command autoRoutineTipped() {
         return sequential(
                 shoot(),
-                //add code here to make it go to park
+                follow(follower, path1()),
                 setEnd()
         );
     }
 
     public Command autoRoutineStay() {
         return sequential(
-                //add code here to make it go to other side
+                follow(follower, path2()),
                 shoot(),
-                //add code here to make it go to park
+                follow(follower, path3()),
                 setEnd()
         );
     }
@@ -180,6 +193,7 @@ public class LimelightTest extends LinearOpMode {
                 ));
 
     }
+
     public void hardwareInit() {
         rightLauncher = hardwareMap.get(DcMotor.class,"rightLauncher");
         leftLauncher = hardwareMap.get(DcMotor.class,"leftLauncher");
