@@ -20,8 +20,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "LimelightAuto2", group = "Autonomous")
-public class LimelightAuto2 extends LinearOpMode {
+@Autonomous(name = "LimelightAuto3", group = "Autonomous")
+public class LimelightAuto3 extends LinearOpMode {
 
     //limelight variables
 
