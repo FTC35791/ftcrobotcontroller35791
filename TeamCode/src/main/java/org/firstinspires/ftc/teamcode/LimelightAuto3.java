@@ -66,10 +66,10 @@ public class LimelightAuto3 extends LinearOpMode {
         );
     }
     public Command autoRoutines() {
-        if (hiveIsTipped == true && takeAction == true) {
+        if (hiveIsTipped && takeAction) {
             takeAction = false;
             schedule(tipRoutine());
-        } else if (hiveIsTipped == false && takeAction == true) {
+        } else if (!hiveIsTipped && takeAction) {
             takeAction = false;
             schedule(stayRoutine());
         }
@@ -103,7 +103,7 @@ public class LimelightAuto3 extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-            if (hiveIsTipped == true || myStopwatch.milliseconds() > 20000) {
+            if (hiveIsTipped || myStopwatch.milliseconds() > 20000) {
                 telemetry.addData("Taking", "action");
                 takeAction = true;
             }
