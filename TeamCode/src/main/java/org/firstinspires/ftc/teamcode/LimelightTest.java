@@ -99,19 +99,20 @@ public class LimelightTest extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-            if (llResult.isValid()) {
+            if (limelight.getLatestResult().isValid()) {
                 aprilTagSeen = true;
                 telemetry.addData("April tag", "seen");
+            } else if (!limelight.getLatestResult().isValid()) {
                 aprilTagSeen = true;
             }
             else {
                 telemetry.addData("April tag", "not seen");
             }
-            if (takingAction == true && aprilTagSeen == true) {
+            if (takingAction && aprilTagSeen) {
                 autoRoutineTipped();
                 takingAction = false;
             }
-            else if (takingAction == true && aprilTagSeen == false) {
+            else if (takingAction && !aprilTagSeen) {
                 autoRoutineStay();
                 takingAction = false;
             }
