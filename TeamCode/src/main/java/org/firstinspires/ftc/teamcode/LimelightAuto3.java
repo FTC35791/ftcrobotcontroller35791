@@ -8,39 +8,47 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 
 @Autonomous(name = "LimelightAuto3", group = "Autonomous")
 public class LimelightAuto3 extends LinearOpMode {
 
     //limelight variables
-
-
+    private Limelight3A limelight;
+    private LLResult llResult;
+    private boolean hiveIsTipped;
+    private boolean takeAction;
+    private static ElapsedTime myStopwatch = new ElapsedTime();
     //shooting variables
     protected DcMotorEx leftLauncher, rightLauncher;
     protected DcMotor intake;
     protected DcMotor secondintake;
-
     //pedro pathing variables
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose start = poseFactory.of(59.3949, 133.2129, 270);
-    private final Pose point1 = poseFactory.of(10.1947, 114.4293, 0);
+    private final Pose point1 = poseFactory.of(9.83, 115.4534, 0);
     private final Pose point1Control1 = poseFactory.of(65.8368, 109.9293, 0);
     private final Pose point2 = poseFactory.of(58.7679, 9.0464, 90);
-    private final Pose point3 = poseFactory.of(9.83, 115.4534, 0);
     private final Pose point3Control1 = poseFactory.of(88.2914, 136.0118, 0);
-
+    private final Pose point3 = poseFactory.of(9.83, 115.4534, 0);
 
     // Autonomous routines
     public Command tipRoutine() {
@@ -50,7 +58,6 @@ public class LimelightAuto3 extends LinearOpMode {
                 endAuto()
         );
     }
-
     public Command stayRoutine() {
         return sequential(
                 follow(follower, path2()),
@@ -59,7 +66,16 @@ public class LimelightAuto3 extends LinearOpMode {
                 endAuto()
         );
     }
-
+    public Command autoRoutines() {
+        if (hiveIsTipped == true && takeAction == true) {
+            takeAction = false;
+            schedule(tipRoutine());
+        } else if (hiveIsTipped == false && takeAction == true) {
+            takeAction = false;
+            schedule(stayRoutine());
+        }
+        return null;
+    }
     //run
     @Override
     public void runOpMode() {
@@ -69,8 +85,10 @@ public class LimelightAuto3 extends LinearOpMode {
         follower.update();
 
         waitForStart();
+        myStopwatch.reset();
         schedule(checkTip());
-        schedule(tipRoutine());
+        waitUntil(() -> llResult.isValid());
+        schedule(autoRoutines());
 
         //loop
         while (opModeIsActive()) {
@@ -85,6 +103,14 @@ public class LimelightAuto3 extends LinearOpMode {
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
+            }
+            if (hiveIsTipped == true || myStopwatch.milliseconds() > 20000) {
+                telemetry.addData("Taking", "action");
+                takeAction = true;
+            }
+            else {
+                telemetry.addData("Waiting", "for action");
+                takeAction = false;
             }
 
             telemetry.update();
@@ -131,6 +157,34 @@ public class LimelightAuto3 extends LinearOpMode {
         })
     );}
 
+    //limelight code
+    public Command checkTip(){
+        limelight.start();
+        limelight.pipelineSwitch(0);
+        infinite(() -> {
+            llResult = limelight.getLatestResult();
+            if(llResult.isValid()) {
+                telemetry.addData("Target", "spotted");
+                takeAction = true;
+                hiveIsTipped = true;
+            }
+            else {
+                telemetry.addData("Target", "out of sight");
+                hiveIsTipped = false;
+            }
+        });
+        return null;
+    }
+
+
+    //ending the auto
+    public Command endAuto() {
+        return instant(() -> {
+            BaseCodeTeleop.endPoint = point3;
+                }
+
+        );}
+
     //paths
     public Path path1() {
         return Paths.curve(start, point1Control1, point1).linear(start, point1);
@@ -150,6 +204,7 @@ public class LimelightAuto3 extends LinearOpMode {
         leftLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,new PIDFCoefficients(30,0,0,13.9));
         intake = hardwareMap.get(DcMotor.class, "intake");
         secondintake = hardwareMap.get(DcMotor.class, "secondintake");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
     }
 
