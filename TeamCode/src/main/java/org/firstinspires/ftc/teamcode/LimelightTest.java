@@ -103,7 +103,7 @@ public class LimelightTest extends LinearOpMode {
                 aprilTagSeen = true;
                 telemetry.addData("April tag", "seen");
             } else if (!limelight.getLatestResult().isValid()) {
-                aprilTagSeen = true;
+                aprilTagSeen = false;
             }
             else {
                 telemetry.addData("April tag", "not seen");
