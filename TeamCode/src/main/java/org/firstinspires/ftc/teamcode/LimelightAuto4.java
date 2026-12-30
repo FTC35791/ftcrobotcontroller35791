@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 // this is a test
 // everything here will be abstract while it's a WIP
@@ -21,18 +21,30 @@ public class LimelightAuto4 extends LinearOpMode {
     protected DcMotorEx leftLauncher, rightLauncher;
     protected DcMotor intake;
     protected DcMotor secondintake;
+
+    private static ElapsedTime myStopwatch = new ElapsedTime();
+
     private Limelight3A limelight;
     private boolean aprilTagSeen;
+
     Command seeAprilTag() {
-        return Command.build()
-                .setStart(() -> {aprilTagSeen = false;})
-                .setExecute(() -> {
-                            if (limelight.getLatestResult().isValid()) {
-                                aprilTagSeen = true;
-                            }
-                        }
-                )
-                .setDone(() -> {return aprilTagSeen;});
+        return race(Command.build().setStart(() -> {
+                    aprilTagSeen = false;
+                }).setExecute(() -> {
+                    if (limelight.getLatestResult().isValid()) {
+                        aprilTagSeen = true;
+                    }
+                }).setDone(() -> {
+                    return aprilTagSeen;
+                }),
+
+                Command.build().setStart(() -> {
+                    myStopwatch.reset();
+                }).setDone(() -> {
+                    return (myStopwatch.milliseconds() > 20000);
+                }).setEnd((endCondition) -> {
+                    aprilTagSeen = false;
+                }));
     }
 
     //if they tip it, we shoot right away
