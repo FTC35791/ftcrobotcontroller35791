@@ -15,6 +15,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -27,6 +28,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 // everything here will be abstract while it's a WIP
 // basically no actual code so we can map it out
 
+@Autonomous(name = "limelight auto V4", group = "limelight auto")
 public class LimelightAuto4 extends LinearOpMode {
     protected DcMotorEx leftLauncher, rightLauncher;
     protected DcMotor intake;
@@ -35,12 +37,12 @@ public class LimelightAuto4 extends LinearOpMode {
 
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose start = poseFactory.of(59.3949, 133.2129, 90);
+    private final Pose start = poseFactory.of(59.3949, 133.2129, 270);
     private final Pose point1 = poseFactory.of(9.83, 115.4534, 180);
     private final Pose point1Control1 = poseFactory.of(65.8368, 109.9293, 180);
-    private final Pose point2 = poseFactory.of(58.7679, 9.0464, 270);
+    private final Pose point2 = poseFactory.of(58.7679, 9.0464, 90);
     private final Pose point3Control1 = poseFactory.of(88.2914, 136.0118, 180);
-    private final Pose point3 = poseFactory.of(9.83, 115.4534, 180);
+    private final Pose point3 = poseFactory.of(9.83, 115.4534, 0);
 
     //paths
     public Path path1() {
@@ -63,15 +65,15 @@ public class LimelightAuto4 extends LinearOpMode {
         return sequential(race(Command.build().setStart(() -> {
                             aprilTagSeen = false;
                             takeAction = false;
-                            llResult = limelight.getLatestResult();
                             limelight.start();
                             telemetry.addData("limelight", "started");
                             limelight.pipelineSwitch(0);
                         }).setExecute(() -> {
-                            if (llResult.isValid()) {
+                            llResult = limelight.getLatestResult();
+                            if (llResult.isValid() && llResult != null) {
                                 aprilTagSeen = true;
                             }
-                            else if (!llResult.isValid()) {
+                            else if (!llResult.isValid() || llResult == null) {
                                 aprilTagSeen = false;
                             }
                             telemetry.addData("apriltag", aprilTagSeen);
@@ -86,7 +88,8 @@ public class LimelightAuto4 extends LinearOpMode {
                         }).setDone(() -> {
                             return (myStopwatch.milliseconds() > 20000);
                         }).setEnd((endCondition) -> {
-                            aprilTagSeen = false;
+                            if (!llResult.isValid()) {
+                            aprilTagSeen = false; }
                             takeAction = true;
                         })),
                 conditional(() -> {return aprilTagSeen;},
@@ -155,8 +158,8 @@ public class LimelightAuto4 extends LinearOpMode {
         return instant(() -> BaseCodeTeleop.endPoint = point3);}
 
 
-    Command tip_routine(){ return sequential(shoot(),tip_park());}
-    Command noTip_routine(){return sequential(noTip_toShoot(),shoot(),noTip_park());}
+    Command tip_routine(){ return sequential(shoot(),tip_park(),endAuto());}
+    Command noTip_routine(){return sequential(noTip_toShoot(),shoot(),noTip_park(),endAuto());}
 
     public Path parkPath1() {
         return Paths.curve(start,point1Control1,point1).linear(start,point1);
@@ -188,10 +191,10 @@ public class LimelightAuto4 extends LinearOpMode {
     }
     public void hardwareInit() {
         leftLauncher = hardwareMap.get(DcMotorEx.class, "leftLauncher");
-        rightLauncher = hardwareMap.get(DcMotorEx.class,"leftLauncher");
+        rightLauncher = hardwareMap.get(DcMotorEx.class,"rightLauncher");
         rightLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,new PIDFCoefficients(28,0,0,14.8));
         leftLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,new PIDFCoefficients(30,0,0,13.9));
         intake = hardwareMap.get(DcMotor.class, "intake");
-        secondintake = hardwareMap.get(DcMotor.class, "secondintake");
+        secondintake = hardwareMap.get(DcMotor.class, "secondIntake");
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 }}

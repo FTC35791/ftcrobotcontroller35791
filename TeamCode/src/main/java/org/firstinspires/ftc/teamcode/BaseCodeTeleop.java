@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.*;
 
@@ -19,6 +20,8 @@ abstract public class BaseCodeTeleop extends OpMode {
     protected DcMotor leftFront;
     protected DcMotor rightBack;
     protected DcMotor secondIntake;
+
+    protected Limelight3A limelight;
 
     protected DcMotor leftBack;
 
@@ -104,6 +107,8 @@ abstract public class BaseCodeTeleop extends OpMode {
         rightServo= hardwareMap.get(CRServo.class,"rightServo");
         leftServo= hardwareMap.get(CRServo.class,"leftServo");
         secondIntake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
 
         pinpoint.setOffsets(-3.1712158082977053,-5.826240599624754, DistanceUnit.INCH);

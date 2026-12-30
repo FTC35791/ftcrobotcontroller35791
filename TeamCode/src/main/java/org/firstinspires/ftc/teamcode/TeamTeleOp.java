@@ -5,6 +5,8 @@ import com.pedropathing.math.Pose;
 import static java.lang.Math.toRadians;
 import static java.lang.Thread.sleep;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -21,12 +23,15 @@ public class TeamTeleOp extends BaseCodeTeleop {
     private double differenceInHeading,goalX,goalY,x,y;
     private boolean firstIntakeOn, launcherOn, autoAlign, armDown;
     private basket goal;
-
+    private LLResult llResult;
 
 
     @Override
     public void init() {
         super.hardwareInit();
+        limelight.start();
+
+        limelight.pipelineSwitch(0);
 
         pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,
                 super.endPoint.x(),
@@ -146,9 +151,8 @@ public class TeamTeleOp extends BaseCodeTeleop {
     }
     public void setWheels() {
         pinpoint.update();
-        differenceInHeading = wrapAngle(pinpoint.getHeading(AngleUnit.RADIANS))
-                -Math.atan2(goalY-y,
-                goalX - x);
+        llResult = limelight.getLatestResult();
+        differenceInHeading = llResult.getTx();
 
 
         //left is y
