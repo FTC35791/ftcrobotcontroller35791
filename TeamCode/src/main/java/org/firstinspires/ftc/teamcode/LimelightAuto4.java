@@ -20,6 +20,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 // this is a test
 // everything here will be abstract while it's a WIP
 // basically no actual code so we can map it out
@@ -173,8 +175,13 @@ public class LimelightAuto4 extends LinearOpMode {
     }
 
     public void runOpMode() {
+        hardwareInit();
         Scheduler.reset();
+        waitForStart();
         schedule(seeAprilTag());
+        limelight.pipelineSwitch(0);
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
 
         while (opModeIsActive()) {
             follower.update();
