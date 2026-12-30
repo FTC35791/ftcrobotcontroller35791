@@ -3,9 +3,14 @@ package org.firstinspires.ftc.teamcode;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 
+import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.Scheduler.schedule;
 
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -21,6 +26,26 @@ public class LimelightAuto4 extends LinearOpMode {
     protected DcMotorEx leftLauncher, rightLauncher;
     protected DcMotor intake;
     protected DcMotor secondintake;
+
+    private Follower follower;
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+    private final Pose start = poseFactory.of(59.3949, 133.2129, 270);
+    private final Pose point1 = poseFactory.of(9.83, 115.4534, 0);
+    private final Pose point1Control1 = poseFactory.of(65.8368, 109.9293, 0);
+    private final Pose point2 = poseFactory.of(58.7679, 9.0464, 90);
+    private final Pose point3Control1 = poseFactory.of(88.2914, 136.0118, 0);
+    private final Pose point3 = poseFactory.of(9.83, 115.4534, 0);
+
+    //paths
+    public Path path1() {
+        return Paths.curve(start, point1Control1, point1).linear(start, point1);
+    }
+    public Path path2() {
+        return Paths.line(start, point2).linear(start, point2);
+    }
+    public Path path3() {
+        return Paths.curve(point2, point3Control1, point3).linear(point2, point3);
+    }
 
     private static ElapsedTime myStopwatch = new ElapsedTime();
 
@@ -52,10 +77,10 @@ public class LimelightAuto4 extends LinearOpMode {
                         })),
                 conditional(() -> {return aprilTagSeen;},
                         instant(() -> {
-                            schedule(tip_routine);
+                            schedule(tip_routine());
                         }),
                         instant(() -> {
-                            schedule(noTip_routine);
+                            schedule(noTip_routine());
                         })));
     }
 
@@ -75,10 +100,12 @@ public class LimelightAuto4 extends LinearOpMode {
     Command noTip_park() {
         return null;
     } //us going to park
+    public Command endAuto() {
+        return instant(() -> BaseCodeTeleop.endPoint = point3);}
 
 
-    Command tip_routine = sequential(shoot(),tip_park());
-    Command noTip_routine = sequential(noTip_toShoot(),shoot(),noTip_park());
+    Command tip_routine(){ return sequential(shoot(),tip_park());}
+    Command noTip_routine(){return sequential(noTip_toShoot(),shoot(),noTip_park());}
 
     public void runOpMode() {
     }
