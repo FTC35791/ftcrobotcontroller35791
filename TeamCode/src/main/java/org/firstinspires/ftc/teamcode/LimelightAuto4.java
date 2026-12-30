@@ -25,26 +25,38 @@ public class LimelightAuto4 extends LinearOpMode {
     private static ElapsedTime myStopwatch = new ElapsedTime();
 
     private Limelight3A limelight;
-    private boolean aprilTagSeen;
+    private boolean aprilTagSeen = false;
+    private boolean takeAction = false;
 
     Command seeAprilTag() {
-        return race(Command.build().setStart(() -> {
-                    aprilTagSeen = false;
-                }).setExecute(() -> {
-                    if (limelight.getLatestResult().isValid()) {
-                        aprilTagSeen = true;
-                    }
-                }).setDone(() -> {
-                    return aprilTagSeen;
-                }),
+        return sequential(race(Command.build().setStart(() -> {
+                            aprilTagSeen = false;
+                            takeAction = false;
+                        }).setExecute(() -> {
+                            if (limelight.getLatestResult().isValid()) {
+                                aprilTagSeen = true;
+                            }
+                        }).setDone(() -> {
+                            return aprilTagSeen;
+                        }).setEnd((endCondition) -> {
+                            takeAction = true;
+                        }),
 
-                Command.build().setStart(() -> {
-                    myStopwatch.reset();
-                }).setDone(() -> {
-                    return (myStopwatch.milliseconds() > 20000);
-                }).setEnd((endCondition) -> {
-                    aprilTagSeen = false;
-                }));
+                        Command.build().setStart(() -> {
+                            myStopwatch.reset();
+                        }).setDone(() -> {
+                            return (myStopwatch.milliseconds() > 20000);
+                        }).setEnd((endCondition) -> {
+                            aprilTagSeen = false;
+                            takeAction = true;
+                        })),
+                conditional(() -> {return aprilTagSeen;},
+                        instant(() -> {
+                            schedule(tip_routine);
+                        }),
+                        instant(() -> {
+                            schedule(noTip_routine);
+                        })));
     }
 
     //if they tip it, we shoot right away
