@@ -70,12 +70,11 @@ public class LimelightAuto4 extends LinearOpMode {
                         }).setExecute(() -> {
                             if (llResult.isValid()) {
                                 aprilTagSeen = true;
-                                telemetry.addData("apriltag", aprilTagSeen);
                             }
                             else if (!llResult.isValid()) {
                                 aprilTagSeen = false;
-                                telemetry.addData("apriltag", aprilTagSeen);
                             }
+                            telemetry.addData("apriltag", aprilTagSeen);
                         }).setDone(() -> {
                             return aprilTagSeen;
                         }).setEnd((endCondition) -> {
