@@ -69,6 +69,7 @@ public class LimelightAuto3 extends LinearOpMode {
         );
     }
     public Command autoRoutines() {
+        return instant(() -> {
         if (hiveIsTipped && takeAction) {
             takeAction = false;
             schedule(tipRoutine());
@@ -76,8 +77,7 @@ public class LimelightAuto3 extends LinearOpMode {
             takeAction = false;
             schedule(stayRoutine());
         }
-        return null;
-    }
+    });}
     //run
     @Override
     public void runOpMode() {
@@ -163,7 +163,7 @@ public class LimelightAuto3 extends LinearOpMode {
     public Command checkTip(){
         limelight.start();
         limelight.pipelineSwitch(0);
-        infinite(() -> {
+        return infinite(() -> {
             llResult = limelight.getLatestResult();
             if(llResult.isValid()) {
                 telemetry.addData("Target", "spotted");
@@ -175,7 +175,6 @@ public class LimelightAuto3 extends LinearOpMode {
                 hiveIsTipped = false;
             }
         });
-        return null;
     }
 
 
