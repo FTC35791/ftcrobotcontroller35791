@@ -1,3 +1,6 @@
+//this one only works for red alliance, if we want to do blue we'd have to change pipelining
+
+
 package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.api.Paths;
@@ -26,7 +29,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 
-@Autonomous(name = "LimelightAuto3", group = "Autonomous")
+@Autonomous(name = "down basket red Auto 3", group = "Autonomous")
 public class LimelightAuto3 extends LinearOpMode {
 
     //limelight variables
@@ -178,11 +181,7 @@ public class LimelightAuto3 extends LinearOpMode {
 
     //ending the auto
     public Command endAuto() {
-        return instant(() -> {
-            BaseCodeTeleop.endPoint = point3;
-                }
-
-        );}
+        return instant(() -> BaseCodeTeleop.endPoint = point3);}
 
     //paths
     public Path path1() {
