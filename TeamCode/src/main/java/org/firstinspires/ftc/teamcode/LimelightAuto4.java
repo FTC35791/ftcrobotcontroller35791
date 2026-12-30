@@ -9,8 +9,10 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.Scheduler.schedule;
 
+import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -26,15 +28,16 @@ public class LimelightAuto4 extends LinearOpMode {
     protected DcMotorEx leftLauncher, rightLauncher;
     protected DcMotor intake;
     protected DcMotor secondintake;
+    private LLResult llResult;
 
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose start = poseFactory.of(59.3949, 133.2129, 270);
-    private final Pose point1 = poseFactory.of(9.83, 115.4534, 0);
-    private final Pose point1Control1 = poseFactory.of(65.8368, 109.9293, 0);
-    private final Pose point2 = poseFactory.of(58.7679, 9.0464, 90);
-    private final Pose point3Control1 = poseFactory.of(88.2914, 136.0118, 0);
-    private final Pose point3 = poseFactory.of(9.83, 115.4534, 0);
+    private final Pose start = poseFactory.of(59.3949, 133.2129, 90);
+    private final Pose point1 = poseFactory.of(9.83, 115.4534, 180);
+    private final Pose point1Control1 = poseFactory.of(65.8368, 109.9293, 180);
+    private final Pose point2 = poseFactory.of(58.7679, 9.0464, 270);
+    private final Pose point3Control1 = poseFactory.of(88.2914, 136.0118, 180);
+    private final Pose point3 = poseFactory.of(9.83, 115.4534, 180);
 
     //paths
     public Path path1() {
@@ -57,9 +60,18 @@ public class LimelightAuto4 extends LinearOpMode {
         return sequential(race(Command.build().setStart(() -> {
                             aprilTagSeen = false;
                             takeAction = false;
+                            llResult = limelight.getLatestResult();
+                            limelight.start();
+                            telemetry.addData("limelight", "started");
+                            limelight.pipelineSwitch(0);
                         }).setExecute(() -> {
-                            if (limelight.getLatestResult().isValid()) {
+                            if (llResult.isValid()) {
                                 aprilTagSeen = true;
+                                telemetry.addData("apriltag", aprilTagSeen);
+                            }
+                            else if (!llResult.isValid()) {
+                                aprilTagSeen = false;
+                                telemetry.addData("apriltag", aprilTagSeen);
                             }
                         }).setDone(() -> {
                             return aprilTagSeen;
@@ -86,8 +98,43 @@ public class LimelightAuto4 extends LinearOpMode {
 
     //if they tip it, we shoot right away
     Command shoot() {
-        return null;
-    }
+        return sequential(
+                //getting launchers to start
+                instant(() -> {
+                    telemetry.addData("Shooting","started");
+                    leftLauncher.setVelocity(650);
+                    rightLauncher.setVelocity(-650);
+                }),
+                waitMs(1000),
+                instant(() -> {
+                    secondintake.setPower(1);
+                    intake.setPower(-.5);
+                }),
+                waitMs(250),
+                instant(() -> {
+                    secondintake.setPower(0);
+                    intake.setPower(0);
+                }),
+                waitMs(500),
+                instant(() -> {
+                    secondintake.setPower(1);
+                    intake.setPower(-0.5);
+                }),
+                waitMs(250),
+                instant(() -> {
+                    secondintake.setPower(0);
+                    intake.setPower(0);
+                }),
+                waitMs(500),
+                instant(() -> {
+                    secondintake.setPower(1);
+                    intake.setPower(-.5);
+                }),
+                waitMs(250),
+                instant(() -> {
+                    secondintake.setPower(0);
+                    intake.setPower(0);
+                }));}
     Command tip_park() {
         return instant(() ->{
             parkPath1();
@@ -126,6 +173,15 @@ public class LimelightAuto4 extends LinearOpMode {
     }
 
     public void runOpMode() {
+        Scheduler.reset();
+        schedule(seeAprilTag());
+
+        while (opModeIsActive()) {
+            follower.update();
+            Scheduler.execute();
+            telemetry.update();
+    }
+
     }
     public void hardwareInit() {
         leftLauncher = hardwareMap.get(DcMotorEx.class, "leftLauncher");
@@ -135,6 +191,4 @@ public class LimelightAuto4 extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         secondintake = hardwareMap.get(DcMotor.class, "secondintake");
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-
-    }
-}
+}}
