@@ -8,6 +8,7 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
@@ -138,22 +139,18 @@ public class LimelightAuto4 extends LinearOpMode {
                     intake.setPower(0);
                 }));}
     Command tip_park() {
-        return instant(() ->{
-            parkPath1();
-        });
+        return follow(follower,parkPath1());
     }
 
     //if they don't we move to shoot
     Command noTip_toShoot() {
-        return instant(() ->{
-            underHive();
-        });
-    } //drive under the hive
+        return follow(follower,underHive());
+        }
+        //drive under the hive
     //we shoot here
     Command noTip_park() {
-        return instant(() -> {
-            parkPath2();
-                });}
+        return follow(follower,parkPath2());
+                }
     //us going to park
     public Command endAuto() {
         return instant(() -> BaseCodeTeleop.endPoint = point3);}
