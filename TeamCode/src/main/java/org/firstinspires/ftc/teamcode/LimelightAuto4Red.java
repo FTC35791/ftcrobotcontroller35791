@@ -28,8 +28,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 // everything here will be abstract while it's a WIP
 // basically no actual code so we can map it out
 
-@Autonomous(name = "limelight auto V4", group = "limelight auto")
-public class LimelightAuto4 extends LinearOpMode {
+@Autonomous(name = "limelight auto V4 red", group = "limelight auto")
+public class LimelightAuto4Red extends LinearOpMode {
     protected DcMotorEx leftLauncher, rightLauncher;
     protected DcMotor intake;
     protected DcMotor secondintake;
