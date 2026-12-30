@@ -89,23 +89,41 @@ public class LimelightAuto4 extends LinearOpMode {
         return null;
     }
     Command tip_park() {
-        return null;
+        return instant(() ->{
+            parkPath1();
+        });
     }
 
     //if they don't we move to shoot
     Command noTip_toShoot() {
-        return null;
+        return instant(() ->{
+            underHive();
+        });
     } //drive under the hive
     //we shoot here
     Command noTip_park() {
-        return null;
-    } //us going to park
+        return instant(() -> {
+            parkPath2();
+                });}
+    //us going to park
     public Command endAuto() {
         return instant(() -> BaseCodeTeleop.endPoint = point3);}
 
 
     Command tip_routine(){ return sequential(shoot(),tip_park());}
     Command noTip_routine(){return sequential(noTip_toShoot(),shoot(),noTip_park());}
+
+    public Path parkPath1() {
+        return Paths.curve(start,point1Control1,point1).linear(start,point1);
+    }
+
+    public Path underHive() {
+        return Paths.line(start,point2).linear(start,point2);
+    }
+
+    public Path parkPath2() {
+        return Paths.curve(point2,point3Control1,point3).linear(point2,point3);
+    }
 
     public void runOpMode() {
     }
