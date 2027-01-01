@@ -59,7 +59,7 @@ public class TeamTeleOp extends BaseCodeTeleop {
     public void loop() {
         pinpoint.update();
 
-        x = pinpoint.getPosX(DistanceUnit.INCH); //cartesian ig?
+        x = pinpoint.getPosX(DistanceUnit.INCH); //Cartesian ig?
         y = pinpoint.getPosY(DistanceUnit.INCH); //Cartesian
 
         setSpeed();

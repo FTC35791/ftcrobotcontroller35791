@@ -40,7 +40,7 @@ public class LimelightAuto4 extends LinearOpMode {
     private final Pose start = poseFactory.of(59.3949, 133.2129, 270);
     private final Pose point1 = poseFactory.of(9.83, 115.4534, 180);
     private final Pose point1Control1 = poseFactory.of(65.8368, 109.9293, 180);
-    private final Pose point2 = poseFactory.of(58.7679, 9.0464, 90);
+    private final Pose point2 = poseFactory.of(58.7679, 12, 90); // y was 9
     private final Pose point3Control1 = poseFactory.of(88.2914, 136.0118, 180);
     private final Pose point3 = poseFactory.of(9.83, 115.4534, 0);
 
@@ -86,7 +86,7 @@ public class LimelightAuto4 extends LinearOpMode {
                         Command.build().setStart(() -> {
                             myStopwatch.reset();
                         }).setDone(() -> {
-                            return (myStopwatch.milliseconds() > 20000);
+                            return (myStopwatch.milliseconds() > 16000);
                         }).setEnd((endCondition) -> {
                             if (!llResult.isValid()) {
                             aprilTagSeen = false; }
@@ -102,25 +102,26 @@ public class LimelightAuto4 extends LinearOpMode {
     }
 
     //if they tip it, we shoot right away
-    Command shoot() {
+    public Command shoot() {
         return sequential(
-                //getting launchers to start
-                instant(() -> {
-                    telemetry.addData("Shooting","started");
+                // Turn launcher on
+                waitMs(10000),
+                instant(()-> {
                     leftLauncher.setVelocity(650);
                     rightLauncher.setVelocity(-650);
                 }),
                 waitMs(1000),
+
                 instant(() -> {
                     secondintake.setPower(1);
-                    intake.setPower(-.5);
+                    intake.setPower(-0.5);
                 }),
-                waitMs(250),
+                waitMs(230),
                 instant(() -> {
                     secondintake.setPower(0);
                     intake.setPower(0);
                 }),
-                waitMs(500),
+                waitMs(600),
                 instant(() -> {
                     secondintake.setPower(1);
                     intake.setPower(-0.5);
@@ -130,16 +131,23 @@ public class LimelightAuto4 extends LinearOpMode {
                     secondintake.setPower(0);
                     intake.setPower(0);
                 }),
-                waitMs(500),
+                waitMs(600),
                 instant(() -> {
                     secondintake.setPower(1);
-                    intake.setPower(-.5);
+                    intake.setPower(-0.5);
                 }),
-                waitMs(250),
+                waitMs(1200),
                 instant(() -> {
                     secondintake.setPower(0);
                     intake.setPower(0);
-                }));}
+                }),
+                waitMs(600),
+                instant(() -> {
+                    rightLauncher.setVelocity(0);
+                    leftLauncher.setVelocity(0);
+                })
+        );
+    }
     Command tip_park() {
         return follow(follower,parkPath1());
     }
